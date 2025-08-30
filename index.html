@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cine</title>
+    <meta name="description" content="Cartelera de cines: búsqueda, filtros y CRUD con API pública" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="./styles.css" rel="stylesheet">
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-secondary">
+      <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="#">
+          <i class="bi bi-film me-2"></i>Cine
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent" aria-controls="navContent" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navContent">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item"><a class="nav-link active" href="#">Cartelera</a></li>
+          </ul>
+          <button id="btnOpenCreate" class="btn btn-accent" data-bs-toggle="modal" data-bs-target="#modalUpsert">
+            <i class="bi bi-plus-circle me-1"></i> Nueva película
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <header class="hero py-5">
+      <div class="container">
+        <div class="row align-items-center g-3">
+          <div class="col-lg-7">
+            <h1 class="display-5 fw-bold mb-3">Cartelera</h1>
+
+          </div>
+          <div class="col-lg-5">
+            <div class="card shadow-lg border-0 glass p-3">
+              <div class="card-body">
+                <form id="formFilters" class="row g-2 align-items-end">
+                  <div class="col-12 col-sm-6">
+                    <label class="form-label mb-0">Título</label>
+                    <input type="text" id="filterTitle" class="form-control" placeholder="Ej: Avengers" />
+                  </div>
+                  <div class="col-12 col-sm-6">
+                    <label class="form-label mb-0">Ubicación</label>
+                    <select id="filterUbication" class="form-select">
+                      <option value="">Todas</option>
+                    </select>
+                  </div>
+                  <div class="col-12 col-sm-6 col-lg-4">
+                    <label class="form-label mb-0">ID (imdbID)</label>
+                    <input type="text" id="filterId" class="form-control" placeholder="Ej: 80001" />
+                  </div>
+                  <div class="col-12 col-sm-6 col-lg-8 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-fill"><i class="bi bi-search me-1"></i> Buscar</button>
+                    <button type="button" id="btnClearFilters" class="btn btn-outline-secondary"><i class="bi bi-eraser me-1"></i> Limpiar</button>
+                    <button type="button" id="btnRefresh" class="btn btn-outline-light d-none d-sm-inline"><i class="bi bi-arrow-clockwise"></i></button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="py-4">
+      <div class="container">
+        <div id="alertContainer"></div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h4 m-0">Resultados</h2>
+          <div class="d-flex align-items-center gap-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" role="switch" id="switchDemoData">
+              <label class="form-check-label small" for="switchDemoData">Modo demo si la API falla</label>
+            </div>
+            <select id="selectSort" class="form-select form-select-sm" style="width:auto">
+              <option value="title-asc">Título ▲</option>
+              <option value="title-desc">Título ▼</option>
+              <option value="year-desc">Año ▼</option>
+              <option value="year-asc">Año ▲</option>
+            </select>
+            <select id="selectPerPage" class="form-select form-select-sm" style="width:auto">
+              <option value="8">8 / pág.</option>
+              <option value="12">12 / pág.</option>
+              <option value="24">24 / pág.</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="gridMovies" class="row g-3"></div>
+
+        <nav aria-label="Paginación" class="mt-4">
+          <ul id="pagination" class="pagination justify-content-center"></ul>
+        </nav>
+      </div>
+    </main>
+
+    <!-- Modal: Upsert (Create/Update) -->
+    <div class="modal fade" id="modalUpsert" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="modalUpsertTitle">Nueva película</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <form id="formUpsert" class="needs-validation" novalidate>
+            <div class="modal-body">
+              <div class="row g-3">
+                <div class="col-sm-4">
+                  <label class="form-label">imdbID</label>
+                  <input type="text" class="form-control" id="upImdbID" required />
+                  <div class="invalid-feedback">Requerido.</div>
+                </div>
+                <div class="col-sm-8">
+                  <label class="form-label">Título</label>
+                  <input type="text" class="form-control" id="upTitle" required />
+                  <div class="invalid-feedback">Requerido.</div>
+                </div>
+                <div class="col-sm-4">
+                  <label class="form-label">Año</label>
+                  <input type="text" class="form-control" id="upYear" placeholder="2013" required />
+                  <div class="invalid-feedback">Requerido.</div>
+                </div>
+                <div class="col-sm-4">
+                  <label class="form-label">Tipo</label>
+                  <input type="text" class="form-control" id="upType" placeholder="Acción, Drama..." required />
+                  <div class="invalid-feedback">Requerido.</div>
+                </div>
+                <div class="col-sm-4">
+                  <label class="form-label">Ubicación</label>
+                  <input type="text" class="form-control" id="upUbication" placeholder="POPCINEMA" required />
+                  <div class="invalid-feedback">Requerido.</div>
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Poster (URL)</label>
+                  <input type="url" class="form-control" id="upPoster" placeholder="https://..." required />
+                  <div class="form-text">Usa una URL válida a una imagen.</div>
+                  <div class="invalid-feedback">URL requerida.</div>
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Descripción</label>
+                  <textarea class="form-control" id="upDescription" rows="3" required></textarea>
+                  <div class="invalid-feedback">Requerida.</div>
+                </div>
+                <div class="col-12">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="upEstado" checked />
+                    <label class="form-check-label" for="upEstado">Activa en cartelera</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-primary" id="btnSaveUpsert"><i class="bi bi-save me-1"></i> Guardar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Detalles -->
+    <div class="modal fade" id="modalDetails" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Detalles</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-md-5">
+                <img id="detPoster" class="img-fluid rounded-3 shadow-sm" alt="Poster" />
+              </div>
+              <div class="col-md-7">
+                <h3 id="detTitle" class="mb-1"></h3>
+                <div class="text-muted mb-2"><span id="detYear"></span> • <span id="detType"></span></div>
+                <div class="mb-2"><span id="detUbication" class="badge text-bg-secondary"></span></div>
+                <p id="detDescription" class="mb-0"></p>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-outline-primary" data-bs-dismiss="modal">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Confirm delete -->
+    <div class="modal fade" id="modalDelete" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title text-danger"><i class="bi bi-trash3 me-2"></i>Eliminar película</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            <p class="mb-0">¿Seguro que deseas eliminar <strong id="delTitle"></strong>? Esta acción no se puede deshacer.</p>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button id="btnConfirmDelete" class="btn btn-danger"><i class="bi bi-trash me-1"></i> Eliminar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="spinner" class="loading-backdrop d-none"><div class="spinner-border" role="status"></div></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

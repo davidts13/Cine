@@ -1,0 +1,80 @@
+/* --- Aesthetic tweaks --- */
+:root{
+  --accent: #8a5cf6;
+  --accent-2: #00d4ff;
+}
+
+.btn-accent{
+  --bs-btn-bg: var(--accent);
+  --bs-btn-border-color: var(--accent);
+  --bs-btn-hover-bg: #7647ee;
+  --bs-btn-hover-border-color: #7647ee;
+  --bs-btn-active-bg: #6a3fe0;
+  --bs-btn-active-border-color: #6a3fe0;
+  --bs-btn-color: #fff;
+}
+
+.hero{
+  background: radial-gradient(1200px 600px at 10% -10%, rgba(138,92,246,0.25), transparent),
+              radial-gradient(800px 400px at 110% 10%, rgba(0,212,255,0.25), transparent),
+              linear-gradient(180deg, #0c0d10, #121318);
+  color: #fff;
+}
+
+.glass{
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(4px);
+  border-radius: 1rem;
+}
+
+.card.movie-card{
+  border: 0;
+  overflow: hidden;
+  transition: transform .15s ease, box-shadow .15s ease;
+  border-radius: 1rem;
+}
+
+.card.movie-card:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0,0,0,.25);
+}
+
+.movie-poster{
+  aspect-ratio: 2/3;
+  object-fit: cover;
+  width: 100%;
+  background: #e9ecef;
+}
+
+.badge-status{
+  position: absolute;
+  top: .75rem;
+  left: .75rem;
+  z-index: 2;
+}
+
+.card-footer{
+  background: transparent;
+}
+
+.loading-backdrop{
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0,0,0,0.25);
+  z-index: 2000;
+}
+
+/* pagination spacing */
+.page-link{
+  border-radius: .5rem !important;
+}
+
+/* small utilities */
+.truncate-2{
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
